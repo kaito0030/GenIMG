@@ -1,0 +1,83 @@
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+
+public class DummyCoverGenerator {
+
+    public static void main(String[] args) {
+        int count = 20; // 生成する画像枚数
+        String outputDir = "covers";
+
+        generateCovers(count, outputDir);
+    }
+
+    public static void generateCovers(int count, String outputDir) {
+        try {
+            File dir = new File(outputDir);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            for (int i = 1; i <= count; i++) {
+                BufferedImage image = new BufferedImage(
+                        300,
+                        450,
+                        BufferedImage.TYPE_INT_RGB
+                );
+
+                Graphics2D g = image.createGraphics();
+
+                // 描画をきれいにする
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+
+                // 背景色
+                g.setColor(new Color(
+                        (50 + i * 30) % 256,
+                        (100 + i * 45) % 256,
+                        (150 + i * 60) % 256
+                ));
+                g.fillRect(0, 0, 300, 450);
+
+                // 枠線
+                g.setColor(Color.WHITE);
+                g.setStroke(new BasicStroke(6));
+                g.drawRect(15, 15, 270, 420);
+
+                // タイトル
+                g.setFont(new Font("SansSerif", Font.BOLD, 42));
+                g.setColor(Color.WHITE);
+
+                String text = "サンプル" + i;
+
+                FontMetrics fm = g.getFontMetrics();
+                int textWidth = fm.stringWidth(text);
+                int x = (300 - textWidth) / 2;
+                int y = 220;
+
+                g.drawString(text, x, y);
+
+                // サブテキスト
+                g.setFont(new Font("SansSerif", Font.PLAIN, 22));
+                String subText = "Dummy Book Cover";
+
+                FontMetrics subFm = g.getFontMetrics();
+                int subWidth = subFm.stringWidth(subText);
+                int subX = (300 - subWidth) / 2;
+
+                g.drawString(subText, subX, 280);
+
+                g.dispose();
+
+                File outputFile = new File(dir, "sample" + i + ".png");
+                ImageIO.write(image, "png", outputFile);
+
+                System.out.println(outputFile.getPath() + " を生成しました");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
