@@ -1,0 +1,212 @@
+import java.awt.*;
+import java.awt.geom.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+
+public class LibraryLogoGenerator {
+
+    public static void main(String[] args) throws Exception {
+        int size = 900;
+
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        // 透明背景
+        g.setComposite(AlphaComposite.Clear);
+        g.fillRect(0, 0, size, size);
+        g.setComposite(AlphaComposite.SrcOver);
+
+        // 外側の角丸正方形
+        int margin = 70;
+        int boxSize = size - margin * 2;
+
+        RoundRectangle2D outer = new RoundRectangle2D.Double(
+                margin, margin, boxSize, boxSize, 130, 130
+        );
+
+        // 濃い青 → 明るい緑のグラデーション
+        GradientPaint outerGrad = new GradientPaint(
+                margin, margin, new Color(5, 35, 95),
+                margin + boxSize, margin + boxSize, new Color(70, 220, 90)
+        );
+
+        g.setPaint(outerGrad);
+        g.fill(outer);
+
+        // 白い外枠
+        g.setStroke(new BasicStroke(20f));
+        g.setColor(Color.WHITE);
+        g.draw(outer);
+
+        // 中央の白円
+        int circleX = 190;
+        int circleY = 165;
+        int circleSize = 520;
+
+        g.setColor(Color.WHITE);
+        g.fillOval(circleX, circleY, circleSize, circleSize);
+
+        // 内側の青リング
+        g.setStroke(new BasicStroke(18f));
+        g.setColor(new Color(5, 50, 110));
+        g.drawOval(circleX + 35, circleY + 35, circleSize - 70, circleSize - 70);
+
+        drawLeaves(g);
+        drawBooks(g);
+        drawOpenBook(g);
+
+        g.dispose();
+
+        ImageIO.write(img, "png", new File("library_logo_icon.png"));
+        System.out.println("library_logo_icon.png を生成しました");
+    }
+
+    private static void drawBooks(Graphics2D g) {
+        // 本の影
+        g.setColor(new Color(0, 0, 0, 45));
+        g.fillRoundRect(365, 315, 85, 250, 20, 20);
+        g.fillRoundRect(450, 250, 90, 320, 20, 20);
+        g.fillRoundRect(540, 330, 85, 235, 20, 20);
+
+        // 左の本
+        GradientPaint blueBook = new GradientPaint(
+                360, 310, new Color(5, 45, 130),
+                440, 560, new Color(0, 95, 180)
+        );
+        g.setPaint(blueBook);
+        g.fillRoundRect(360, 310, 85, 255, 20, 20);
+
+        // 中央の本
+        GradientPaint tealBook = new GradientPaint(
+                450, 250, new Color(0, 160, 170),
+                535, 570, new Color(0, 100, 150)
+        );
+        g.setPaint(tealBook);
+        g.fillRoundRect(450, 250, 90, 320, 20, 20);
+
+        // 右の本
+        GradientPaint greenBook = new GradientPaint(
+                545, 330, new Color(60, 195, 80),
+                625, 565, new Color(30, 140, 70)
+        );
+        g.setPaint(greenBook);
+        g.fillRoundRect(545, 330, 85, 235, 20, 20);
+
+        // 本の白枠
+        g.setStroke(new BasicStroke(6f));
+        g.setColor(Color.WHITE);
+        g.drawRoundRect(360, 310, 85, 255, 20, 20);
+        g.drawRoundRect(450, 250, 90, 320, 20, 20);
+        g.drawRoundRect(545, 330, 85, 235, 20, 20);
+
+        // 本のラベル
+        g.setColor(Color.WHITE);
+        g.fillRoundRect(382, 350, 38, 12, 6, 6);
+        g.fillRoundRect(476, 290, 38, 12, 6, 6);
+        g.fillRoundRect(570, 375, 38, 12, 6, 6);
+        g.fillRoundRect(476, 520, 38, 12, 6, 6);
+        g.fillRoundRect(570, 520, 38, 12, 6, 6);
+    }
+
+    private static void drawOpenBook(Graphics2D g) {
+        Color outline = new Color(5, 45, 120);
+
+        // 左ページ
+        Path2D left = new Path2D.Double();
+        left.moveTo(225, 690);
+        left.lineTo(330, 520);
+        left.curveTo(385, 495, 430, 515, 450, 585);
+        left.lineTo(450, 710);
+        left.curveTo(390, 650, 310, 650, 225, 690);
+        left.closePath();
+
+        // 右ページ
+        Path2D right = new Path2D.Double();
+        right.moveTo(450, 585);
+        left.closePath();
+
+        Path2D r = new Path2D.Double();
+        r.moveTo(450, 585);
+        r.curveTo(475, 515, 545, 495, 630, 525);
+        r.lineTo(715, 690);
+        r.curveTo(620, 650, 520, 650, 450, 710);
+        r.closePath();
+
+        g.setColor(Color.WHITE);
+        g.fill(left);
+        g.fill(r);
+
+        g.setStroke(new BasicStroke(10f));
+        g.setColor(outline);
+        g.draw(left);
+        g.draw(r);
+
+        // ページ内側の曲線
+        g.setStroke(new BasicStroke(7f));
+        g.draw(new QuadCurve2D.Double(290, 645, 370, 610, 450, 675));
+        g.draw(new QuadCurve2D.Double(450, 675, 535, 610, 650, 645));
+
+        // 中央線
+        g.setStroke(new BasicStroke(8f));
+        g.drawLine(450, 585, 450, 710);
+
+        // 下の濃い影
+        g.setColor(new Color(0, 45, 100));
+        Path2D shadow = new Path2D.Double();
+        shadow.moveTo(275, 705);
+        shadow.curveTo(350, 715, 395, 725, 450, 760);
+        shadow.curveTo(505, 725, 570, 715, 650, 705);
+        shadow.curveTo(570, 750, 520, 775, 450, 760);
+        shadow.curveTo(385, 775, 345, 750, 275, 705);
+        g.fill(shadow);
+    }
+
+    private static void drawLeaves(Graphics2D g) {
+        g.setStroke(new BasicStroke(8f));
+        g.setColor(new Color(30, 130, 70));
+
+        // 茎
+        Path2D stem = new Path2D.Double();
+        stem.moveTo(300, 560);
+        stem.curveTo(270, 500, 270, 430, 305, 370);
+        g.draw(stem);
+
+        // 大きい葉
+        Path2D leaf1 = new Path2D.Double();
+        leaf1.moveTo(305, 370);
+        leaf1.curveTo(380, 335, 405, 270, 380, 225);
+        leaf1.curveTo(315, 250, 275, 310, 305, 370);
+        leaf1.closePath();
+
+        GradientPaint leafGrad1 = new GradientPaint(
+                300, 230, new Color(90, 220, 80),
+                390, 370, new Color(30, 140, 70)
+        );
+        g.setPaint(leafGrad1);
+        g.fill(leaf1);
+
+        // 小さい葉
+        Path2D leaf2 = new Path2D.Double();
+        leaf2.moveTo(285, 455);
+        leaf2.curveTo(235, 430, 225, 380, 240, 340);
+        leaf2.curveTo(290, 355, 315, 405, 285, 455);
+        leaf2.closePath();
+
+        GradientPaint leafGrad2 = new GradientPaint(
+                240, 340, new Color(100, 220, 100),
+                310, 455, new Color(30, 140, 70)
+        );
+        g.setPaint(leafGrad2);
+        g.fill(leaf2);
+
+        // 葉の白線
+        g.setStroke(new BasicStroke(3f));
+        g.setColor(new Color(255, 255, 255, 180));
+        g.draw(new QuadCurve2D.Double(330, 345, 350, 300, 372, 250));
+        g.draw(new QuadCurve2D.Double(265, 430, 255, 390, 245, 355));
+    }
+}
